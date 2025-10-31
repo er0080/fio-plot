@@ -70,6 +70,20 @@ def set_arguments(settings):
         help="This option generates a bar chart to compare results from different\
                                       benchmark runs.",
     )
+    exclusive_group.add_argument(
+        "-B",
+        "--bargraph2d-bs",
+        action="store_true",
+        help="\
+            Generates a 2D barchart of IOPs and latency for all block sizes given a particular iodepth and numjobs value.",
+    )
+    exclusive_group.add_argument(
+        "-Z",
+        "--bargraph3d-bs",
+        action="store_true",
+        help="\
+            Generates a 3D chart with block size and iodepth on x/y axes and IOPs or latency on the z-axis (fixed numjobs).",
+    )
 
     ag.add_argument(
         "--disable-grid",
@@ -110,6 +124,15 @@ def set_arguments(settings):
                  generated. You can specify multiple values separated by spaces.",
         default=None,
         type=int,
+    )
+    ag.add_argument(
+        "-b",
+        "--block-size",
+        nargs="+",
+        help="\
+            The block size(s) to graph. You can specify multiple values separated by spaces (e.g., 4k 8k 16k 32k).",
+        default=None,
+        type=str,
     )
     ag.add_argument(
         "-M",

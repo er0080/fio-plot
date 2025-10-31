@@ -542,3 +542,72 @@ def filter_hosts(settings, item):
     else:
         outcome = True
     return outcome
+
+
+def parse_block_size(bs_string):
+    """Convert block size string like '4k', '16M' to numeric value in bytes for sorting.
+
+    Args:
+        bs_string: Block size as string (e.g., '4k', '16K', '1m', '2M', '512', '1g')
+
+    Returns:
+        Integer value in bytes
+
+    Examples:
+        >>> parse_block_size('4k')
+        4096
+        >>> parse_block_size('1m')
+        1048576
+        >>> parse_block_size('512')
+        512
+    """
+    import re
+
+    # Handle case-insensitive input
+    bs_lower = str(bs_string).lower().strip()
+
+    # Define multipliers
+    multipliers = {
+        'k': 1024,
+        'm': 1024 * 1024,
+        'g': 1024 * 1024 * 1024,
+    }
+
+    # Match pattern: number followed by optional k/m/g suffix
+    match = re.match(r'^(\d+)([kmg]?)$', bs_lower)
+
+    if not match:
+        print(f"Warning: Could not parse block size '{bs_string}', treating as 0")
+        return 0
+
+    value = int(match.group(1))
+    suffix = match.group(2)
+
+    if suffix:
+        return value * multipliers[suffix]
+    else:
+        # No suffix means raw bytes
+        return value
+
+
+def sort_block_sizes(bs_list):
+    """Natural sort of block sizes: ['4k', '8k', '16k', '1m']
+
+    Args:
+        bs_list: List of block size strings
+
+    Returns:
+        Sorted list of block size strings
+
+    Examples:
+        >>> sort_block_sizes(['1m', '4k', '16k', '8k'])
+        ['4k', '8k', '16k', '1m']
+    """
+    # Create list of tuples (original_string, numeric_value)
+    parsed = [(bs, parse_block_size(bs)) for bs in bs_list]
+
+    # Sort by numeric value
+    sorted_parsed = sorted(parsed, key=lambda x: x[1])
+
+    # Return original strings in sorted order
+    return [bs for bs, _ in sorted_parsed]

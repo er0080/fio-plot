@@ -43,10 +43,11 @@ def get_default_settings():
     settings["include_hosts"] = None
     settings["exclude_hosts"] = None
     settings["colors"] = None
+    settings["block_size"] = None
     return settings
 
 def get_graphtype(settings):
-    graphtypes = 'bargraph3d','bargraph2d_qd','bargraph2d_nj','histogram','loggraph','compare_graph'
+    graphtypes = 'bargraph3d','bargraph3d_bs','bargraph2d_qd','bargraph2d_nj','bargraph2d_bs','histogram','loggraph','compare_graph'
     for x in graphtypes:
         if settings[x]:
             return x

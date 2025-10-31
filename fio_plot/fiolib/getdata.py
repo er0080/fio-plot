@@ -100,5 +100,21 @@ def get_routing_dict():
             "query": None,
             "label": None,
         },
+        "bargraph2d_bs": {
+            "function": bar2d.chart_2dbarchart_blocksize,
+            "get_data": get_json_data,
+            "iodepth_default": [1],
+            "numjobs_default": [1],
+            "query": "bs",
+            "label": "Block Size",
+        },
+        "bargraph3d_bs": {
+            "function": bar3d.plot_3d_blocksize,
+            "get_data": get_json_data,
+            "iodepth_default": [1, 2, 4, 8, 16, 32, 64],
+            "numjobs_default": [1],
+            "query": None,
+            "label": None,
+        },
     }
     return routing_dict
