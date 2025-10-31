@@ -469,6 +469,72 @@ def get_record_set_bs(settings, dataset, dataset_types):
     return scale_data(datadict)
 
 
+def get_record_set_3d_bs(settings, dataset, dataset_types, rw, metric):
+    """Extract and filter data for 3D block size × iodepth graphing.
+
+    Similar to get_record_set_3d() but iterates over block sizes and iodepths
+    instead of iodepths and numjobs. Fixed numjobs value is used from settings.
+
+    Returns a record set with block_sizes, iodepths, and a 2D values matrix.
+    """
+    mismatch = 0
+
+    # Get block sizes from settings and sort them naturally
+    block_sizes = settings["block_size"]
+    if block_sizes:
+        block_sizes = supporting.sort_block_sizes(block_sizes)
+    else:
+        # If no block sizes specified, extract from dataset
+        block_sizes = []
+        for record in dataset:
+            for data in record['data']:
+                if data["bs"] not in block_sizes:
+                    block_sizes.append(data["bs"])
+        block_sizes = supporting.sort_block_sizes(block_sizes)
+
+    iodepths = dataset_types["iodepth"]
+    numjobs = settings["numjobs"][0]  # Fixed numjobs value
+
+    record_set = {
+        "block_sizes": block_sizes,
+        "iodepth": iodepths,
+        "values": [],
+        "fio_version": [],
+    }
+
+    if settings["rw"] == "randrw":
+        if len(settings["filter"]) > 1 or not settings["filter"]:
+            print(
+                "Since we are processing randrw data, you must specify a "
+                "filter for either read or write data, not both."
+            )
+            exit(1)
+
+    # Iterate over block sizes (x-axis), then iodepths (y-axis)
+    for bs in block_sizes:
+        row = []
+        for depth in iodepths:
+            found = False
+            for record in dataset[0]["data"]:
+                if (
+                    (int(record["iodepth"]) == int(depth))
+                    and int(record["numjobs"]) == numjobs
+                    and record["bs"] == bs
+                    and record["rw"] == rw
+                    and record["type"] in settings["filter"]
+                ):
+                    row.append(record[metric])
+                    found = True
+                    break
+            if not found:
+                mismatch += 1
+        record_set["values"].append(supporting.round_metric_series(row))
+
+    record_set["fio_version"].append(dataset[0]["data"][0]["fio_version"])
+    validate_get_record_set(settings, mismatch, dataset)
+    return record_set
+
+
 def get_auto_label_font_size(rects):
     size = 0
     number = len(rects)

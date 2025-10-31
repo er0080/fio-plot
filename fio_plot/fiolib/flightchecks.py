@@ -45,8 +45,9 @@ def run_preflight_checks(settings):
             if (
                 not settings["graphtype"] == "loggraph"
                 and not settings["graphtype"] == "bargraph3d"
+                and not settings["graphtype"] == "bargraph3d_bs"
             ):
-                print("\n The -t parameter only works with -g or -L style graphs\n")
+                print("\n The -t parameter only works with -g, -L, or -Z style graphs\n")
                 sys.exit(1)
     except TypeError:
         pass
@@ -64,6 +65,21 @@ def run_preflight_checks(settings):
 
         if len(settings["input_directory"]) > 1:
             print("\nIf -L is specified, only one input directory can be used.\n")
+            sys.exit(1)
+
+    if settings["graphtype"] == "bargraph3d_bs":
+        if not settings["type"]:
+            print("\nIf -Z is specified (3D Block Size Chart) you must specify -t (iops or lat)\n")
+            sys.exit(1)
+
+        if settings["type"][0] not in ["iops", "lat", "bw"]:
+            print(
+                "\nIf -Z is specified (3D Block Size Chart) you can only select [iops,lat,bw] for -t type\n"
+            )
+            sys.exit(1)
+
+        if len(settings["input_directory"]) > 1:
+            print("\nIf -Z is specified, only one input directory can be used.\n")
             sys.exit(1)
 
     if settings["graphtype"] == "compare_graph":

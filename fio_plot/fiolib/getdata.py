@@ -109,7 +109,7 @@ def get_routing_dict():
             "label": "Block Size",
         },
         "bargraph3d_bs": {
-            "function": bar3d.plot_3d,  # TODO: Implement plot_3d_blocksize in Milestone 3
+            "function": bar3d.plot_3d_blocksize,
             "get_data": get_json_data,
             "iodepth_default": [1, 2, 4, 8, 16, 32, 64],
             "numjobs_default": [1],
