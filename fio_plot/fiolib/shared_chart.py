@@ -362,6 +362,113 @@ def scale_data(datadict):
     return datadict
 
 
+def get_record_set_bs(settings, dataset, dataset_types):
+    """Extract and filter data for block size graphing.
+
+    Similar to get_record_set() but iterates over block sizes instead of iodepth/numjobs.
+    Fixed iodepth and numjobs values are used from settings.
+    """
+    rw = settings["rw"]
+    mismatch = 0
+
+    if settings["rw"] == "randrw":
+        if len(settings["filter"]) > 1 or not settings["filter"]:
+            print(
+                "Since we are processing randrw data, you must specify a filter for either"
+                "read or write data, not both."
+            )
+            exit(1)
+
+    # Get block sizes from settings and sort them naturally
+    block_sizes = settings["block_size"]
+    if block_sizes:
+        block_sizes = supporting.sort_block_sizes(block_sizes)
+    else:
+        # If no block sizes specified, extract from dataset
+        block_sizes = []
+        for record in dataset:
+            for data in record['data']:
+                if data["bs"] not in block_sizes:
+                    block_sizes.append(data["bs"])
+        block_sizes = supporting.sort_block_sizes(block_sizes)
+
+    # Create data dictionary with block sizes as x-axis
+    datadict = {
+        "fio_version": [],
+        "iops_series_raw": [],
+        "iops_stddev_series_raw": [],
+        "lat_series_raw": [],
+        "lat_stddev_series_raw": [],
+        "cpu": {"cpu_sys": [], "cpu_usr": []},
+        "bs": [],
+        "x_axis": block_sizes,
+        "y1_axis": None,
+        "y2_axis": None,
+        "numjobs": settings["numjobs"],
+        "ss_settings": [],
+        "ss_attained": [],
+        "ss_data_bw_mean": [],
+        "ss_data_iops_mean": [],
+        "hostname_series": []
+    }
+
+    # Fixed iodepth and numjobs from settings
+    iodepth = settings["iodepth"][0]
+    numjobs = settings["numjobs"][0]
+
+    # Iterate over block sizes
+    for bs in block_sizes:
+        found = False
+        for record in dataset:
+            for data in record['data']:
+                if (
+                    (int(data["iodepth"]) == int(iodepth))
+                    and int(data["numjobs"]) == int(numjobs)
+                    and data["bs"] == bs
+                    and data["rw"] == rw
+                    and data["type"] in settings["filter"]
+                ):
+                    if "hostname" in data.keys():
+                        if supporting.filter_hosts(settings, data):
+                            datadict["hostname_series"].append(data['hostname'])
+                        else:
+                            continue
+
+                    datadict["fio_version"].append(data["fio_version"])
+                    datadict["iops_series_raw"].append(data["iops"])
+                    datadict["lat_series_raw"].append(data["lat"])
+                    datadict["bs"].append(data["bs"])
+
+                    if "iops_stddev" in data.keys():
+                        datadict["iops_stddev_series_raw"].append(data["iops_stddev"])
+                        datadict["lat_stddev_series_raw"].append(data["lat_stddev"])
+
+                    if "cpu_sys" in data.keys():
+                        datadict["cpu"]["cpu_sys"].append(int(round(data["cpu_sys"], 0)))
+                        datadict["cpu"]["cpu_usr"].append(int(round(data["cpu_usr"], 0)))
+
+                    if "ss_attained" in data.keys():
+                        if data["ss_settings"]:
+                            datadict["ss_settings"].append(str(data["ss_settings"])),
+                            datadict["ss_attained"].append(int(data["ss_attained"])),
+                            datadict["ss_data_bw_mean"].append(
+                                int(round(data["ss_data_bw_mean"], 0))
+                            ),
+                            datadict["ss_data_iops_mean"].append(
+                                int(round(data["ss_data_iops_mean"], 0))
+                            )
+                    found = True
+                    break
+            if found:
+                break
+
+        if not found:
+            mismatch += 1
+
+    validate_get_record_set(settings, mismatch, dataset)
+    return scale_data(datadict)
+
+
 def get_auto_label_font_size(rects):
     size = 0
     number = len(rects)

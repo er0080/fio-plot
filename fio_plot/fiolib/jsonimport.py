@@ -48,15 +48,22 @@ def filter_json_files(settings, filename):
     # else means this file is valid but doesn't match iodepth/numjobs so no else statement
 
 def list_json_files(settings, fail=True):
-    """List all JSON files that maches the command line settings."""
+    """List all JSON files that maches the command line settings.
+
+    Recursively searches subdirectories to find all JSON files, which allows
+    for proper handling of block size subdirectories created by bench-fio.
+    """
     input_directories = []
     for directory in settings["input_directory"]:
         absolute_dir = os.path.abspath(directory)
         input_dir_struct = {"directory": absolute_dir, "files": []}
-        input_dir_files = os.listdir(absolute_dir)
-        for file in input_dir_files:
-            if file.endswith(".json"):
-                input_dir_struct["files"].append(os.path.join(absolute_dir, file))
+
+        # Recursively walk through directory tree to find all JSON files
+        for root, dirs, files in os.walk(absolute_dir):
+            for file in files:
+                if file.endswith(".json"):
+                    input_dir_struct["files"].append(os.path.join(root, file))
+
         input_directories.append(input_dir_struct)
 
     for directory in input_directories:

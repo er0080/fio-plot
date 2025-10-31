@@ -246,3 +246,66 @@ def compchart_2dbarchart_jsonlogdata(settings, dataset):
     # Save graph to PNG file
     #
     supporting.save_png(settings, plt, fig)
+
+
+def chart_2dbarchart_blocksize(settings, dataset):
+    """This function draws iops/latency bars for different block sizes
+    with fixed iodepth and numjobs values."""
+
+    dataset_types = shared.get_dataset_types(dataset)
+    data = shared.get_record_set_bs(settings, dataset, dataset_types)
+
+    fig, (ax1, ax2) = plt.subplots(nrows=2, gridspec_kw={"height_ratios": [7, 1]})
+    ax3 = ax1.twinx()
+    fig.set_size_inches(10, 6)
+    plt.margins(x=0.01)
+
+    # Add source credit
+    supporting.plot_source(settings, plt, ax1)
+    supporting.plot_fio_version(settings, data["fio_version"][0], plt, ax2)
+
+    ax2.axis("off")
+
+    return_data = create_bars_and_xlabels(settings, data, ax1, ax3)
+
+    rects1 = return_data["rects1"]
+    rects2 = return_data["rects2"]
+    ax1 = return_data["ax1"]
+    ax3 = return_data["ax3"]
+    fontsize = return_data["fontsize"]
+
+    # Set title - showing fixed iodepth and numjobs
+    settings["type"] = ""
+    supporting.create_title_and_sub(
+        settings,
+        plt,
+        skip_keys=["bs"],  # Skip block size since it's on x-axis
+    )
+
+    # Label the top of the bars with their value
+    shared.autolabel(rects1, ax1)
+    shared.autolabel(rects2, ax3)
+
+    # Draw the standard deviation table
+    if settings["show_data"]:
+        tables.create_values_table(settings, data, ax2, fontsize)
+    else:
+        tables.create_stddev_table(settings, data, ax2, fontsize)
+
+    # Draw the cpu usage table if requested
+    if settings["show_cpu"] and not settings["show_ss"]:
+        tables.create_cpu_table(settings, data, ax2, fontsize)
+
+    if settings["show_ss"] and not settings["show_cpu"]:
+        tables.create_steadystate_table(settings, data, ax2, fontsize)
+
+    # Create legend
+    ax2.legend(
+        (rects1[0], rects2[0]),
+        (data["y1_axis"]["format"], data["y2_axis"]["format"]),
+        loc="center left",
+        frameon=False,
+    )
+
+    # Save graph to PNG file
+    supporting.save_png(settings, plt, fig)
