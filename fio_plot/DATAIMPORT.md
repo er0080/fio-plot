@@ -69,3 +69,15 @@ mathplotlib needs a value for each of those iodepths in a list, but this data is
 
 The get_record_set and get_record_set_improved functions loop over all iodepths, and then for each iodepth loop over all records to see if they contain relevant data. If so, this data is added to the appropriate list within the 'datadict' dictionary. That dictionary contains the actual data in a format we can almost chart with matplotlib. Almost, because the relevant data must be analised to make sure we apply proper scaling of the graph, which is done by the scale_data function.
 
+## Block Size Graphing
+
+Block size graphing follows a similar pattern but iterates over block sizes instead of iodepth/numjobs:
+
+- **get_record_set_bs**: Used for 2D block size graphs (-B flag). Iterates over block sizes with fixed iodepth and numjobs values. Block sizes are naturally sorted (4k < 16k < 1m) using the sort_block_sizes utility function.
+
+- **get_record_set_3d_bs**: Used for 3D block size × iodepth graphs (-Z flag). Creates a 2D matrix iterating over block sizes (x-axis) and iodepths (y-axis) with a fixed numjobs value. Returns block_sizes, iodepth, and values arrays.
+
+- **Directory Structure**: Block size benchmarks are expected to be organized in subdirectories named by block size (e.g., `4k/`, `16k/`, `32k/`). The code recursively traverses these directories using os.walk() to locate JSON files.
+
+- **Natural Sorting**: Block sizes are parsed (e.g., "4k" → 4096 bytes) and sorted numerically to ensure proper ordering regardless of directory traversal order.
+

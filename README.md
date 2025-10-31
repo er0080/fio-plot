@@ -133,6 +133,60 @@ This is the command-line used to generate this graph:
 
     fio-plot -i RAID10 --source "https://louwrentius.com"  -T "RAID10 performance of 8 x WD Velociraptor 10K RPM" -L -t lat -r randread
 
+## Block Size Performance Charts
+
+Fio-plot supports generating charts that compare performance across different block sizes. These charts are useful for understanding how block size affects storage performance.
+
+### 2D chart (block size)
+This chart shows both IOPs and Latency for different block sizes at a fixed iodepth and numjobs.
+
+![blocksize2d][blocksize2d]
+
+[blocksize2d]: docs/blocksize_2d_example.png
+
+This is the command-line used to generate this graph:
+
+    fio-plot -i <benchmark_data_folder> -T "Block Size Performance" -B -r randwrite -d 1 -n 1 -b 4k 16k 32k 64k
+
+The `-B` flag generates a 2D block size chart. You must specify:
+- `-b` or `--block-size`: List of block sizes to chart (e.g., `4k 16k 32k 64k 128k 1m`)
+- `-d` or `--iodepth`: Single iodepth value (not a list)
+- `-n` or `--numjobs`: Single numjobs value (not a list)
+
+### 3D chart (block size × iodepth)
+This chart shows performance across both block sizes and iodepth values, with numjobs fixed.
+
+![blocksize3d][blocksize3d]
+
+[blocksize3d]: docs/blocksize_3d_example.png
+
+This is the command-line used to generate this graph:
+
+    fio-plot -i <benchmark_data_folder> -T "3D Block Size × IOdepth Performance" -Z -r randwrite -t iops -n 1 -b 4k 16k 32k 64k -d 1 2 4 8 16 32
+
+The `-Z` flag generates a 3D block size × iodepth chart. You must specify:
+- `-t` or `--type`: Metric to chart (`iops`, `lat`, or `bw`)
+- `-b` or `--block-size`: List of block sizes
+- `-d` or `--iodepth`: List of iodepth values
+- `-n` or `--numjobs`: Single numjobs value (not a list)
+
+**Data organization**: Benchmark data should be organized with subdirectories for each block size:
+```
+benchmark_data/
+├── 4k/
+│   ├── randwrite-iodepth-1-numjobs-1.json
+│   ├── randwrite-iodepth-2-numjobs-1.json
+│   └── ...
+├── 16k/
+│   └── ...
+├── 32k/
+│   └── ...
+└── 64k/
+    └── ...
+```
+
+Block sizes are naturally sorted (4k < 16k < 1m) regardless of directory order.
+
 ## Line chart based on FIO log data
 
 Fio records a 'performance trace' of various metrics, such as IOPs and latency over time in plain-text .log 

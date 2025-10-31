@@ -8,11 +8,11 @@ def parse_ini_data(config):
     This function is atrocious but at this time I haven't found a better, cleaner solution yet.
     Maybe all the parameters should be stored in a configuration file that specifies attribute name, type and default value.
     """
-    listtypes = ['input_directory','filter','colors','type']
+    listtypes = ['input_directory','filter','colors','type','block_size']
     listinttypes = ['iodepth','numjobs']
     integers = ['maxdepth','maxjobs','dpi','max_z','max_lat','max_iops','min_lat','min_iops','max_bw','xlabel_depth','xlabel_parent','xlabel_segment_size','line_width','source_fontsize','subtitle_fontsize','title_fontsize']
     floats = ['percentile']
-    booltypes = ['show_cpu','show_ss','table_lines','disable_grid','enable_markers','disable_fio_version','moving_average']
+    booltypes = ['show_cpu','show_ss','table_lines','disable_grid','enable_markers','disable_fio_version','moving_average','compare_graph']
     returndict = {}
     for x in ['graphtype', 'settings', 'layout']:
         for y in config[x]:

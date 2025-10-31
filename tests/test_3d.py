@@ -16,10 +16,15 @@ class Test3D(unittest.TestCase):
             "numjobs": [5, 11],
             "maxjobs": 32,
             "maxdepth": 32,
-            "max": None,
+            "max_z": None,
             "dpi": 200,
-            "disable_fio_version": 2.0,
-            "output_filename": "/tmp/test.png"
+            "disable_fio_version": False,
+            "output_filename": "/tmp/test.png",
+            "title_fontsize": 16,
+            "subtitle_fontsize": 12,
+            "source_fontsize": 8,
+            "credit_fontsize": 8,
+            "truncate_xaxis": None
         }
 
         dataset = [{"data": []}]

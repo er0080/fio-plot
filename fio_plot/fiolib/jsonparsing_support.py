@@ -25,11 +25,11 @@ def merge_job_filter_hosts(settings, hosts):
     """
     included = set(settings.get("include_hosts", []) or [])
     excluded = set(settings.get("exclude_hosts", []) or [])
-    if settings["compare_graph"]:
+    if settings.get("compare_graph", False):
         if not included and not excluded:
             print("""
-Please specify an --include-hosts parameter with either 'All clients' 
-or a hostname as argument (only a single host can be compared). 
+Please specify an --include-hosts parameter with either 'All clients'
+or a hostname as argument (only a single host can be compared).
 --include-hosts 'All clients' is likely what you want\n""")
             sys.exit(1)
     hostlist = included.intersection(hosts) if included else set(hosts)

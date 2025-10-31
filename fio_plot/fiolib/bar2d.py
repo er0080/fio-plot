@@ -79,8 +79,9 @@ def create_bars_and_xlabels(settings, data, ax1, ax3):
         rects2 = ax3.bar(x_pos + width, latency, width, color=color_lat)
         x_axis = data["x_axis"]
 
+        # Only show hostname labels for compare graphs, not block size graphs
         if "hostname_series" in data.keys():
-            if data["hostname_series"]:
+            if data["hostname_series"] and settings["graphtype"] != "bargraph2d_bs":
                 x_axis = format_hostname_labels(settings, data)
         ltest = np.arange(0.45, (len(iops) * 2), 2)
 

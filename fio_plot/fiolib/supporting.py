@@ -431,7 +431,7 @@ class bcolors:
 
 
 def plot_source(settings, plt, ax1, vertical=-0.14):
-    if settings["source"]:
+    if settings.get("source"):
         calculation = len(settings["source"]) / 130
         horizontal = 1 - calculation
         align = "left"

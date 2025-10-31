@@ -168,8 +168,10 @@ Both tools support FIO's client-server mechanism for distributed benchmarking:
 
 - **2D Bar Chart (iodepth)**: `-l` flag - shows IOPs/latency across queue depths
 - **2D Bar Chart (numjobs)**: `-N` flag - shows IOPs/latency across numjobs
+- **2D Bar Chart (block size)**: `-B` flag - shows IOPs/latency across block sizes (requires `-b`, `-d`, `-n`)
 - **2D Comparison Chart**: `-C` flag - compares multiple benchmark runs
-- **3D Bar Chart**: `-L` flag - plots iodepth and numjobs against IOPs or latency
+- **3D Bar Chart (iodepth × numjobs)**: `-L` flag - plots iodepth and numjobs against IOPs or latency
+- **3D Bar Chart (block size × iodepth)**: `-Z` flag - plots block size and iodepth against IOPs/latency/bandwidth (requires `-t`, `-b`, `-d`, `-n`)
 - **Line Chart**: `-g` flag - time-series data from FIO log files
 - **Histogram**: `-H` flag - latency distribution histogram
 

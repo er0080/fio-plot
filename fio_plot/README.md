@@ -1,5 +1,5 @@
 ```
-usage: fio-plot [-h] -i INPUT_DIRECTORY [INPUT_DIRECTORY ...] [-o OUTPUT_FILENAME] -T TITLE [-s SOURCE] (-L | -l | -N | -H | -g | -C) [--disable-grid] [--enable-markers] [--subtitle SUBTITLE] [-d IODEPTH [IODEPTH ...]] [-n NUMJOBS [NUMJOBS ...]] [-M [MAXDEPTH]] [-J [MAXJOBS]]
+usage: fio-plot [-h] -i INPUT_DIRECTORY [INPUT_DIRECTORY ...] [-o OUTPUT_FILENAME] -T TITLE [-s SOURCE] (-L | -l | -N | -B | -Z | -H | -g | -C) [--disable-grid] [--enable-markers] [--subtitle SUBTITLE] [-d IODEPTH [IODEPTH ...]] [-n NUMJOBS [NUMJOBS ...]] [-b BLOCK_SIZE [BLOCK_SIZE ...]] [-M [MAXDEPTH]] [-J [MAXJOBS]]
                 [-D [DPI]] [-p [PERCENTILE]] -r {read,write,randread,randwrite,randrw,trim,rw,readwrite,randtrim,trimwrite} [-m MAX_Z] [-e MOVING_AVERAGE] [--min-iops MIN_IOPS] [--min-lat MIN_LAT] [-t {bw,iops,lat,slat,clat} [{bw,iops,lat,slat,clat} ...]]
                 [-f {read,write} [{read,write} ...]] [--truncate-xaxis TRUNCATE_XAXIS] [--xlabel-depth XLABEL_DEPTH] [--xlabel-parent XLABEL_PARENT] [--xlabel-segment-size XLABEL_SEGMENT_SIZE] [--xlabel-single-column] [-w LINE_WIDTH] [--group-bars] [--show-cpu] [--show-data]
                 [--show-ss] [--table-lines] [--max-lat MAX_LAT] [--max-clat MAX_CLAT] [--max-slat MAX_SLAT] [--max-iops MAX_IOPS] [--max-bw MAX_BW] [--draw-total] [--colors COLORS [COLORS ...]] [--disable-fio-version] [--title-fontsize TITLE_FONTSIZE]
@@ -26,6 +26,8 @@ Generic Settings:
   -L, --bargraph3d      Generates a 3D-chart with iodepth and numjobs on x/y axis and iops or latency on the z-axis.
   -l, --bargraph2d-qd   Generates a 2D barchart of IOPs and latency for all queue depths given a particular numjobs value.
   -N, --bargraph2d_nj   This graph type is like the latency-iops-2d-qd barchart but instead of plotting queue depths for a particular numjobs value, it plots numjobs values for a particular queue depth.
+  -B, --bargraph2d-bs   Generates a 2D barchart of IOPs and latency for all block sizes given a particular iodepth and numjobs value.
+  -Z, --bargraph3d-bs   Generates a 3D-chart with block size and iodepth on x/y axis and iops, latency, or bandwidth on the z-axis (fixed numjobs).
   -H, --histogram       Generates a latency histogram for a particular queue depth and numjobs value.
   -g, --loggraph        This option generates a 2D graph of the log data recorded by FIO.
   -C, --compare-graph   This option generates a bar chart to compare results from different benchmark runs.
@@ -36,6 +38,8 @@ Generic Settings:
                         The I/O queue depth to graph. You can specify multiple values separated by spaces.
   -n NUMJOBS [NUMJOBS ...], --numjobs NUMJOBS [NUMJOBS ...]
                         Specifies for which numjob parameter you want the 2d graphs to be generated. You can specify multiple values separated by spaces.
+  -b BLOCK_SIZE [BLOCK_SIZE ...], --block-size BLOCK_SIZE [BLOCK_SIZE ...]
+                        Block sizes to graph (e.g., 4k 16k 32k 64k 1m). Used with -B (2D) or -Z (3D) block size graphs. Block sizes are naturally sorted.
   -M [MAXDEPTH], --maxdepth [MAXDEPTH]
                         Maximum queue depth to graph in 3D graph.
   -J [MAXJOBS], --maxjobs [MAXJOBS]
